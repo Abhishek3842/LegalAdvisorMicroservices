@@ -24,9 +24,14 @@ public class JwtUtil {
             throw new IllegalStateException("JWT_PRIVATE_KEY_PEM env var not set");
         }
         // parse PEM
-        String privPem = pem.replaceAll("-----BEGIN PRIVATE KEY-----", "")
-                .replaceAll("-----END PRIVATE KEY-----", "")
+        String privPem = pem
+                .replace("-----BEGIN PRIVATE KEY-----", "")
+                .replace("-----END PRIVATE KEY-----", "")
+                .replace("\n", "")
+                .replace("\\n", "")
                 .replaceAll("\\s+", "");
+
+        System.out.println("Decoded Base64 Key String: " + privPem);
         byte[] keyBytes = Base64.getDecoder().decode(privPem);
         PKCS8EncodedKeySpec spec = new PKCS8EncodedKeySpec(keyBytes);
         KeyFactory kf = KeyFactory.getInstance("RSA");

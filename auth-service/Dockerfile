@@ -1,5 +1,6 @@
-FROM eclipse-temurin:17-jdk-jammy
-ARG JAR_FILE=target/*.jar
-COPY ${JAR_FILE} app.jar
-EXPOSE 8080
-ENTRYPOINT ["java","-jar","/app.jar"]
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY --from=legaladvisor-build /app/auth-service/target/*.jar app.jar
+ENTRYPOINT ["java", "-jar", "app.jar"]
+
+

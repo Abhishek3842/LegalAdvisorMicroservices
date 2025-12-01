@@ -26,26 +26,37 @@ public class JwtAuthenticatorFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws jakarta.servlet.ServletException, IOException {
+
+        String path = request.getServletPath();
+
+        // 🚫 Skip JWT authentication for public endpoints
+        if (path.startsWith("/api/auth/")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String header = request.getHeader("Authorization");
         if (StringUtils.hasText(header) && header.startsWith("Bearer ")) {
             String token = header.substring(7);
             try {
                 SignedJWT signedJWT = SignedJWT.parse(token);
-                // NOTE: To verify signature properly we need to construct a verifier with the public key.
-                // For brevity here, we will skip signature verification and only parse claims (DEV ONLY).
                 JWTClaimsSet claims = signedJWT.getJWTClaimsSet();
                 String sub = claims.getSubject();
                 String role = (String) claims.getClaim("role");
+
                 if (sub != null) {
-                    UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(sub, null,
-                            Collections.singleton(() -> role));
+                    UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                            sub, null, Collections.singleton(() -> role)
+                    );
                     auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(auth);
                 }
+
             } catch (ParseException e) {
-                // ignore, no auth
+                // Token invalid → no authentication set
             }
         }
+
         filterChain.doFilter(request, response);
     }
 }

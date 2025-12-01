@@ -1,0 +1,10 @@
+package com.legaladvisor.paymentservice.repository;
+
+import com.legaladvisor.paymentservice.entity.PaymentRecord;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface PaymentRepository extends JpaRepository<PaymentRecord, Long> {
+    Optional<PaymentRecord> findByStripePaymentIntentId(String intentId);
+}

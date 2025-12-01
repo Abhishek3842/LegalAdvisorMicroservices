@@ -21,6 +21,8 @@ public class User {
 
     @Column(nullable = false)
     private String role; // ROLE_CLIENT or ROLE_LAWYER
+    @Column(name = "full_Name", nullable = false)
+    private String fullName;
 
     @Column(nullable = false)
     private Instant createdAt = Instant.now();
@@ -36,4 +38,6 @@ public class User {
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
     public Instant getCreatedAt() { return createdAt; }
+    public String getFullName() { return fullName; }   // 👈 Getter
+    public void setFullName(String fullName) { this.fullName = fullName; }
 }
